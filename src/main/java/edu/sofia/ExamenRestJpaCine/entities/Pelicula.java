@@ -6,11 +6,9 @@ import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
@@ -95,7 +93,18 @@ public class Pelicula {
         this.pelicula_id = pelicula_id;
     }
 
-    public void addReparto(Reparto reparto){}
+    public void addReparto(Reparto r){
+        reparto.add(r);
+        r.setPelicula(this);
+    }
+
+    @Override
+    public String toString() {
+        return "Pelicula [pelicula_id=" + pelicula_id + ", titulo=" + titulo + ", director=" + director + ", anio="
+                + anio + ", duracion=" + duracion + ", reparto=" + reparto + "]";
+    }
+
+    
 
 
 }

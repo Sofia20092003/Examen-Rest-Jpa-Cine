@@ -1,12 +1,20 @@
 package edu.sofia.ExamenRestJpaCine.service.implement;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import edu.sofia.ExamenRestJpaCine.dtos.request.PeliculaRequestDTO;
 import edu.sofia.ExamenRestJpaCine.dtos.response.PeliculaDetalleDTO;
+import edu.sofia.ExamenRestJpaCine.dtos.response.PeliculaListadoDTO;
+import edu.sofia.ExamenRestJpaCine.dtos.response.RepartoDTO;
+import edu.sofia.ExamenRestJpaCine.entities.Actor;
 import edu.sofia.ExamenRestJpaCine.entities.Pelicula;
+import edu.sofia.ExamenRestJpaCine.entities.Reparto;
 import edu.sofia.ExamenRestJpaCine.repository.IPeliculaRepository;
 import edu.sofia.ExamenRestJpaCine.service.interfaces.IPeliculaService;
 
@@ -16,31 +24,63 @@ public class PeliculaServiceImpl implements IPeliculaService{
     @Autowired 
     private IPeliculaRepository peliculaRepo;
 
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PeliculaListadoDTO> conseguirListadoPeliculas() {
+
+        List<Pelicula> listEntity = peliculaRepo.findAll();
+        List<PeliculaListadoDTO> listDTO= new ArrayList<>();
+        for (Pelicula p : listEntity) {
+            listDTO.add(new PeliculaListadoDTO(p.getPelicula_id(),p.getTitulo(), p.getDirector(), p.getAnio()));
+        }
+        return listDTO;
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public PeliculaDetalleDTO encontrarPorId(Long id) {
+        Optional<Pelicula> opt = peliculaRepo.findById(id);
+        
+
+        if(!opt.isPresent()){
+            throw new IllegalArgumentException("No se ha encontrado ninguna pelicula con ese Id");
+        }
+
+        Pelicula peliculaEntity = opt.get();
+
+        List<RepartoDTO> repartoDtoList = new ArrayList<>();
+
+        for (Reparto r : peliculaEntity.getReparto()) {
+            repartoDtoList.add(new RepartoDTO(r.getActor().getActor_id(), r.getActor().getNombre(), r.getPersonaje(), r.getSalario()));
+        }
+
+        return new PeliculaDetalleDTO(peliculaEntity.getPelicula_id(), peliculaEntity.getTitulo(), peliculaEntity.getDirector(), peliculaEntity.getAnio(), peliculaEntity.getDuracion(), repartoDtoList);
+    }
+
+
     @Override
     @Transactional 
-    public PeliculaDetalleDTO crear(PeliculaRequestDTO dto) {
+    public PeliculaDetalleDTO crearPelicula(PeliculaRequestDTO pRDto) {
+        Pelicula p = new Pelicula(pRDto.titulo(), pRDto.director(), pRDto.anio(), pRDto.duracion());
 
-        Pelicula r = new Pelicula(dto.titulo(), dto.director(), dto.anio(), dto.duracion());
-        peliculaRepo.save(r);
+        if(peliculaRepo.existsByTituloIgnoreCase(p.getTitulo())){
+            throw new IllegalStateException("Este titulo ya existe.");
+        }
 
-        PeliculaDetalleDTO rSaved = new PeliculaDetalleDTO(r.getPelicula_id(), r.getTitulo(), r.getDirector(), r.getAnio(), r.getDuracion(), null);
+        Pelicula pBd = peliculaRepo.save(p);
 
-        return rSaved;
+        List<RepartoDTO> repartoDtoList = new ArrayList<>();
+
+        for (Reparto r : pBd.getReparto()) {
+            repartoDtoList.add(new RepartoDTO(r.getActor().getActor_id(), r.getActor().getNombre(), r.getPersonaje(), r.getSalario()));
+        }
+
+        return new PeliculaDetalleDTO(pBd.getPelicula_id(), pBd.getTitulo(), pBd.getDirector(), pBd.getAnio(), pBd.getDuracion(), repartoDtoList);
     }
 
-    @Override
-    public boolean eliminar(Long id) {
-        peliculaRepo.deleteById(id);
-        return true;
-    }
 
-    @Override
-    public PeliculaDetalleDTO actualizar(Long id) {
-        peliculaRepo.findById(id);
-        
-        
-    }
     
     
-
 }

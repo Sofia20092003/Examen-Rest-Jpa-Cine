@@ -1,11 +1,15 @@
 package edu.sofia.ExamenRestJpaCine.service.interfaces;
 
+import java.util.List;
+
 import edu.sofia.ExamenRestJpaCine.dtos.request.PeliculaRequestDTO;
 import edu.sofia.ExamenRestJpaCine.dtos.response.PeliculaDetalleDTO;
+import edu.sofia.ExamenRestJpaCine.dtos.response.PeliculaListadoDTO;
 
 public interface IPeliculaService {
-
-    public PeliculaDetalleDTO crear(PeliculaRequestDTO dto);
-    public boolean eliminar(Long id);
-    public PeliculaDetalleDTO actualizar(Long id);
+    
+    public List<PeliculaListadoDTO> conseguirListadoPeliculas();
+    public PeliculaDetalleDTO encontrarPorId(Long id);
+    public PeliculaDetalleDTO crearPelicula(PeliculaRequestDTO pRDto);
+    
 }
