@@ -62,6 +62,12 @@ public class PeliculaServiceImpl implements IPeliculaService{
     @Override
     @Transactional 
     public PeliculaDetalleDTO crearPelicula(PeliculaRequestDTO pRDto) {
+        if (pRDto.director().isBlank() || pRDto.director() == null 
+                || pRDto.titulo().isBlank() || pRDto.titulo() == null
+                || pRDto.anio() < 1888 || pRDto.duracion() <= 0) {
+            throw new IllegalArgumentException();
+        }
+        
         Pelicula p = new Pelicula(pRDto.titulo(), pRDto.director(), pRDto.anio(), pRDto.duracion());
 
         if(peliculaRepo.existsByTitulo(pRDto.titulo())){
@@ -77,6 +83,16 @@ public class PeliculaServiceImpl implements IPeliculaService{
         }
 
         return new PeliculaDetalleDTO(pBd.getPeliculaId(), pBd.getTitulo(), pBd.getDirector(), pBd.getAnio(), pBd.getDuracion(), repartoDtoList);
+    }
+
+
+    @Override
+    public void borrarPelicula(Long id) {
+        if (peliculaRepo.existsById(id)) {
+            peliculaRepo.deleteById(id);
+        } else {
+            throw new IllegalArgumentException();
+        }
     }
 
 

@@ -13,6 +13,7 @@ import edu.sofia.ExamenRestJpaCine.dtos.response.PeliculaDetalleDTO;
 import edu.sofia.ExamenRestJpaCine.dtos.response.PeliculaListadoDTO;
 import edu.sofia.ExamenRestJpaCine.service.interfaces.IPeliculaService;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -50,11 +51,21 @@ public class PeliculaController {
             PeliculaDetalleDTO nPDto = peliculaService.crearPelicula(pR);
             return ResponseEntity.created(null).body(nPDto);
         } catch (IllegalStateException e) {
-            System.out.println("Valeeeeee");
             return ResponseEntity.status(409).build();
+        } catch (IllegalArgumentException eA){
+            return ResponseEntity.badRequest().build();
         }
         
     }
     
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> borrarPelicula(@PathVariable Long id){
+        try {
+            peliculaService.borrarPelicula(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.noContent().build();
+    }
 }

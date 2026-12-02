@@ -11,5 +11,6 @@ public interface IPeliculaService {
     public List<PeliculaListadoDTO> conseguirListadoPeliculas();
     public PeliculaDetalleDTO encontrarPorId(Long id);
     public PeliculaDetalleDTO crearPelicula(PeliculaRequestDTO pRDto);
+    public void borrarPelicula(Long id);
     
 }
