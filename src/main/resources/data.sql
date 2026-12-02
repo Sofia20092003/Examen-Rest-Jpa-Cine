@@ -20,7 +20,7 @@ INSERT INTO actor (actor_id, nombre, nacionalidad) VALUES
 (9,  'Sofía Maldonado',  'Chile'),
 (10, 'Andrés Paredes',   'Colombia');
 
-INSERT INTO reparto (reparto_id, personaje, salario, pelicula_id, actor_id) VALUES
+INSERT INTO reparto (reparto_id, personaje, salario, peliculaid, actor_id) VALUES
 (1,  'Inés, la farera',          45000.00, 1, 1),
 (2,  'Capitán Duarte',           60000.00, 1, 2),
 (3,  'Voz del narrador',         15000.00, 1, 6),

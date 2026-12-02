@@ -18,7 +18,8 @@ public class Pelicula {
 
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long pelicula_id;
+    @Column(name = "pelicula_id")
+    private Long peliculaId;
 
     @Column(length = 150, nullable = false, unique = true)
     private String titulo;
@@ -85,12 +86,12 @@ public class Pelicula {
         this.reparto = reparto;
     }
 
-    public Long getPelicula_id() {
-        return pelicula_id;
+    public Long getPeliculaId() {
+        return peliculaId;
     }
 
-    public void setPelicula_id(Long pelicula_id) {
-        this.pelicula_id = pelicula_id;
+    public void setPeliculaId(Long peliculaId) {
+        this.peliculaId = peliculaId;
     }
 
     public void addReparto(Reparto r){
@@ -100,7 +101,7 @@ public class Pelicula {
 
     @Override
     public String toString() {
-        return "Pelicula [pelicula_id=" + pelicula_id + ", titulo=" + titulo + ", director=" + director + ", anio="
+        return "Pelicula [peliculaId=" + peliculaId + ", titulo=" + titulo + ", director=" + director + ", anio="
                 + anio + ", duracion=" + duracion + ", reparto=" + reparto + "]";
     }
 

@@ -35,9 +35,9 @@ public class PeliculaController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PeliculaDetalleDTO> obtenerPorId(@PathVariable("id") Long id_pelicula) {
+    public ResponseEntity<PeliculaDetalleDTO> obtenerPorId(@PathVariable("id") Long id) {
         try {
-            return ResponseEntity.ok(peliculaService.encontrarPorId(id_pelicula));
+            return ResponseEntity.ok(peliculaService.encontrarPorId(id));
         } catch (IllegalArgumentException iA) {
             return ResponseEntity.notFound().build();
         }
@@ -46,9 +46,8 @@ public class PeliculaController {
 
     @PostMapping("/")
     public ResponseEntity<PeliculaDetalleDTO> crearUnaPelicula(@RequestBody PeliculaRequestDTO pR) {
-        PeliculaDetalleDTO nPDto;
         try {
-            nPDto = peliculaService.crearPelicula(pR);
+            PeliculaDetalleDTO nPDto = peliculaService.crearPelicula(pR);
             return ResponseEntity.created(null).body(nPDto);
         } catch (IllegalStateException e) {
             System.out.println("Valeeeeee");

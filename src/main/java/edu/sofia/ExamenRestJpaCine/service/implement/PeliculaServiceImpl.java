@@ -12,7 +12,6 @@ import edu.sofia.ExamenRestJpaCine.dtos.request.PeliculaRequestDTO;
 import edu.sofia.ExamenRestJpaCine.dtos.response.PeliculaDetalleDTO;
 import edu.sofia.ExamenRestJpaCine.dtos.response.PeliculaListadoDTO;
 import edu.sofia.ExamenRestJpaCine.dtos.response.RepartoDTO;
-import edu.sofia.ExamenRestJpaCine.entities.Actor;
 import edu.sofia.ExamenRestJpaCine.entities.Pelicula;
 import edu.sofia.ExamenRestJpaCine.entities.Reparto;
 import edu.sofia.ExamenRestJpaCine.repository.IPeliculaRepository;
@@ -32,7 +31,7 @@ public class PeliculaServiceImpl implements IPeliculaService{
         List<Pelicula> listEntity = peliculaRepo.findAll();
         List<PeliculaListadoDTO> listDTO= new ArrayList<>();
         for (Pelicula p : listEntity) {
-            listDTO.add(new PeliculaListadoDTO(p.getPelicula_id(),p.getTitulo(), p.getDirector(), p.getAnio()));
+            listDTO.add(new PeliculaListadoDTO(p.getPeliculaId(),p.getTitulo(), p.getDirector(), p.getAnio()));
         }
         return listDTO;
     }
@@ -56,7 +55,7 @@ public class PeliculaServiceImpl implements IPeliculaService{
             repartoDtoList.add(new RepartoDTO(r.getActor().getActor_id(), r.getActor().getNombre(), r.getPersonaje(), r.getSalario()));
         }
 
-        return new PeliculaDetalleDTO(peliculaEntity.getPelicula_id(), peliculaEntity.getTitulo(), peliculaEntity.getDirector(), peliculaEntity.getAnio(), peliculaEntity.getDuracion(), repartoDtoList);
+        return new PeliculaDetalleDTO(peliculaEntity.getPeliculaId(), peliculaEntity.getTitulo(), peliculaEntity.getDirector(), peliculaEntity.getAnio(), peliculaEntity.getDuracion(), repartoDtoList);
     }
 
 
@@ -65,8 +64,8 @@ public class PeliculaServiceImpl implements IPeliculaService{
     public PeliculaDetalleDTO crearPelicula(PeliculaRequestDTO pRDto) {
         Pelicula p = new Pelicula(pRDto.titulo(), pRDto.director(), pRDto.anio(), pRDto.duracion());
 
-        if(peliculaRepo.existsByTituloIgnoreCase(p.getTitulo())){
-            throw new IllegalStateException("Este titulo ya existe.");
+        if(peliculaRepo.existsByTitulo(pRDto.titulo())){
+            throw new IllegalStateException();
         }
 
         Pelicula pBd = peliculaRepo.save(p);
@@ -77,7 +76,7 @@ public class PeliculaServiceImpl implements IPeliculaService{
             repartoDtoList.add(new RepartoDTO(r.getActor().getActor_id(), r.getActor().getNombre(), r.getPersonaje(), r.getSalario()));
         }
 
-        return new PeliculaDetalleDTO(pBd.getPelicula_id(), pBd.getTitulo(), pBd.getDirector(), pBd.getAnio(), pBd.getDuracion(), repartoDtoList);
+        return new PeliculaDetalleDTO(pBd.getPeliculaId(), pBd.getTitulo(), pBd.getDirector(), pBd.getAnio(), pBd.getDuracion(), repartoDtoList);
     }
 
 
