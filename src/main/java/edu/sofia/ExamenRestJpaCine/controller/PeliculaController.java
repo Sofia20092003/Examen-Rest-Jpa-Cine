@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -68,4 +69,28 @@ public class PeliculaController {
         }
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<PeliculaDetalleDTO> actualizarUnaPelicula(@RequestBody PeliculaRequestDTO pR, @PathVariable Long id) {
+        try {
+            PeliculaDetalleDTO nPDto = peliculaService.actualizarPelicula(pR, id);
+            return ResponseEntity.ok(nPDto);
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(409).build();
+        } catch (IllegalArgumentException eA){
+            if (eA.getMessage().equals("404")) {
+                return ResponseEntity.notFound().build();
+            }else {
+                return ResponseEntity.badRequest().build();
+            }
+        }
+        
+    }
+
+    @GetMapping("/buscar/{anio}")
+    public ResponseEntity<List<PeliculaListadoDTO>> buscarPorAnio(@PathVariable("anio") Integer anio) {
+    
+        return ResponseEntity.ok(peliculaService.buscarPorAnio(anio));
+    }
+    
 }

@@ -12,5 +12,7 @@ public interface IPeliculaService {
     public PeliculaDetalleDTO encontrarPorId(Long id);
     public PeliculaDetalleDTO crearPelicula(PeliculaRequestDTO pRDto);
     public void borrarPelicula(Long id);
+    public PeliculaDetalleDTO actualizarPelicula(PeliculaRequestDTO pR, Long id);
+    public List<PeliculaListadoDTO> buscarPorAnio(Integer anio);
     
 }

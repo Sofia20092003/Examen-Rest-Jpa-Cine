@@ -96,6 +96,50 @@ public class PeliculaServiceImpl implements IPeliculaService{
     }
 
 
+    @Override
+    public PeliculaDetalleDTO actualizarPelicula(PeliculaRequestDTO pRDto, Long id) {
+        if (pRDto.director().isBlank() || pRDto.director() == null 
+                || pRDto.titulo().isBlank() || pRDto.titulo() == null
+                || pRDto.anio() < 1888 || pRDto.duracion() <= 0) {
+            throw new IllegalArgumentException("400");
+        }
+        
+        Pelicula p = new Pelicula(pRDto.titulo(), pRDto.director(), pRDto.anio(), pRDto.duracion());
+
+        p.setPeliculaId(id);
+
+        if (!peliculaRepo.existsById(id)) {
+            throw new IllegalArgumentException("404");
+        }
+        
+        if(peliculaRepo.existsByTitulo(pRDto.titulo())){
+            throw new IllegalStateException();
+        }
+
+        Pelicula pBd = peliculaRepo.save(p);
+
+        List<RepartoDTO> repartoDtoList = new ArrayList<>();
+
+        for (Reparto r : pBd.getReparto()) {
+            repartoDtoList.add(new RepartoDTO(r.getActor().getActor_id(), r.getActor().getNombre(), r.getPersonaje(), r.getSalario()));
+        }
+
+        return new PeliculaDetalleDTO(pBd.getPeliculaId(), pBd.getTitulo(), pBd.getDirector(), pBd.getAnio(), pBd.getDuracion(), repartoDtoList);
+    }
+
+
+    @Override
+    public List<PeliculaListadoDTO> buscarPorAnio(Integer anio) {
+        List<Pelicula> lP = peliculaRepo.findByAnioGreaterThanOrderByAnioAsc(anio);
+        List<PeliculaListadoDTO> lPDto = new ArrayList<>();
+        for (Pelicula p : lP) {
+            lPDto.add(new PeliculaListadoDTO(p.getPeliculaId(), p.getTitulo(), p.getDirector(), p.getAnio()));
+        }
+
+        return lPDto;
+    }
+
+
     
     
 }
