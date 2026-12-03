@@ -25,7 +25,7 @@ public class Reparto {
     private Double salario;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "peliculaid")
+    @JoinColumn(name = "pelicula_id")
     private Pelicula pelicula;
 
     @ManyToOne(fetch = FetchType.LAZY)

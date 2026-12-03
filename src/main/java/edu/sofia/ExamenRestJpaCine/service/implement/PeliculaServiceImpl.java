@@ -9,12 +9,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import edu.sofia.ExamenRestJpaCine.dtos.request.PeliculaRequestDTO;
+import edu.sofia.ExamenRestJpaCine.dtos.request.RepartoRequestDTO;
 import edu.sofia.ExamenRestJpaCine.dtos.response.PeliculaDetalleDTO;
 import edu.sofia.ExamenRestJpaCine.dtos.response.PeliculaListadoDTO;
 import edu.sofia.ExamenRestJpaCine.dtos.response.RepartoDTO;
+import edu.sofia.ExamenRestJpaCine.entities.Actor;
 import edu.sofia.ExamenRestJpaCine.entities.Pelicula;
 import edu.sofia.ExamenRestJpaCine.entities.Reparto;
+import edu.sofia.ExamenRestJpaCine.repository.IActorRepository;
 import edu.sofia.ExamenRestJpaCine.repository.IPeliculaRepository;
+import edu.sofia.ExamenRestJpaCine.repository.IRepartoRepository;
 import edu.sofia.ExamenRestJpaCine.service.interfaces.IPeliculaService;
 
 @Service 
@@ -22,6 +26,12 @@ public class PeliculaServiceImpl implements IPeliculaService{
 
     @Autowired 
     private IPeliculaRepository peliculaRepo;
+
+    @Autowired 
+    private IActorRepository actorRepo;
+
+    @Autowired 
+    private IRepartoRepository repartoRepo;
 
 
     @Override
@@ -137,6 +147,42 @@ public class PeliculaServiceImpl implements IPeliculaService{
         }
 
         return lPDto;
+    }
+
+
+    @Override
+    public PeliculaDetalleDTO anhadirReparto(RepartoRequestDTO rRDto, Long id) {
+        Optional<Pelicula> opt = peliculaRepo.findById(id);
+
+        if (!opt.isPresent()) {
+            throw new IllegalArgumentException();
+        }
+
+        Pelicula p = opt.get();
+        
+        Optional<Actor> optActor = actorRepo.findById(rRDto.actor_id());
+
+        if (!optActor.isPresent()) {
+            throw new IllegalArgumentException();
+        }
+
+        Actor a = optActor.get();
+
+        Reparto r = new Reparto(rRDto.personaje(), rRDto.salario(), p, a);
+
+        repartoRepo.save(r);
+
+        RepartoDTO rDto = new RepartoDTO(a.getActor_id(), a.getNombre(), rRDto.personaje(), rRDto.salario());
+
+        List<RepartoDTO> lRDto = new ArrayList<>();
+        for (Reparto reparto : p.getReparto()) {
+            lRDto.add(new RepartoDTO(reparto.getActor().getActor_id(),reparto.getActor().getNombre(), reparto.getPersonaje() , reparto.getSalario()));
+        }
+
+        lRDto.add(rDto);
+
+        return new PeliculaDetalleDTO(p.getPeliculaId(), p.getTitulo(), p.getDirector(), p.getAnio(), p.getDuracion(),lRDto);
+
     }
 
 

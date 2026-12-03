@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import edu.sofia.ExamenRestJpaCine.dtos.request.PeliculaRequestDTO;
+import edu.sofia.ExamenRestJpaCine.dtos.request.RepartoRequestDTO;
 import edu.sofia.ExamenRestJpaCine.dtos.response.PeliculaDetalleDTO;
 import edu.sofia.ExamenRestJpaCine.dtos.response.PeliculaListadoDTO;
 import edu.sofia.ExamenRestJpaCine.service.interfaces.IPeliculaService;
@@ -92,5 +93,17 @@ public class PeliculaController {
     
         return ResponseEntity.ok(peliculaService.buscarPorAnio(anio));
     }
+
+    @PostMapping("/{id}/reparto")
+    public ResponseEntity<PeliculaDetalleDTO> anhadirReparto(@RequestBody RepartoRequestDTO rRDto, @PathVariable("id") Long id) {
+        try {
+            PeliculaDetalleDTO pDto = peliculaService.anhadirReparto(rRDto, id);
+            return ResponseEntity.created(null).body(pDto);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+        
+    }
+    
     
 }
