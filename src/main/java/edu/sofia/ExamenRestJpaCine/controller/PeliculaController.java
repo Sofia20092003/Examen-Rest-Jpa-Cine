@@ -100,7 +100,17 @@ public class PeliculaController {
             PeliculaDetalleDTO pDto = peliculaService.anhadirReparto(rRDto, id);
             return ResponseEntity.created(null).body(pDto);
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.notFound().build();
+            if (e.getMessage().equals("Dto invalido")) {
+                return ResponseEntity.badRequest().build();
+            } else if (e.getMessage().equals("Actor no encontrado")) {
+                System.out.println(e.getMessage());
+                return ResponseEntity.notFound().build();
+            } else {
+                System.out.println(e.getMessage());
+                return ResponseEntity.notFound().build();
+            }
+        } catch (IllegalStateException e){
+            return ResponseEntity.status(409).build();
         }
         
     }

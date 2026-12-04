@@ -152,10 +152,14 @@ public class PeliculaServiceImpl implements IPeliculaService{
 
     @Override
     public PeliculaDetalleDTO anhadirReparto(RepartoRequestDTO rRDto, Long id) {
+        if (rRDto.actor_id() == null || rRDto.personaje().isBlank() || rRDto.salario()<0) {
+            throw new IllegalArgumentException("Dto invalido");
+        }
+
         Optional<Pelicula> opt = peliculaRepo.findById(id);
 
         if (!opt.isPresent()) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Pelicula no encontrada");
         }
 
         Pelicula p = opt.get();
@@ -163,12 +167,16 @@ public class PeliculaServiceImpl implements IPeliculaService{
         Optional<Actor> optActor = actorRepo.findById(rRDto.actor_id());
 
         if (!optActor.isPresent()) {
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Actor no encontrado");
         }
 
         Actor a = optActor.get();
 
         Reparto r = new Reparto(rRDto.personaje(), rRDto.salario(), p, a);
+
+        if (repartoRepo.existsByPersonaje(r.getPersonaje())) {
+            throw new IllegalStateException();
+        }
 
         repartoRepo.save(r);
 

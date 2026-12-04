@@ -16,7 +16,8 @@ public class Reparto {
 
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long reparto_id;
+    @Column(name = "reparto_id")
+    private Long repartoId;
 
     @Column(nullable = false, length = 100)
     private String personaje;
@@ -43,11 +44,11 @@ public class Reparto {
     }
 
     public Long getReparto_id() {
-        return reparto_id;
+        return repartoId;
     }
 
-    public void setReparto_id(Long reparto_id) {
-        this.reparto_id = reparto_id;
+    public void setReparto_id(Long repartoId) {
+        this.repartoId = repartoId;
     }
 
     public String getPersonaje() {
